@@ -1,0 +1,24 @@
+##Assumption tests
+#Shapiro-wilk   w-value: closer to 1= probably normal  p-value: if signif= not normal data, if not signif= probably normal
+shapiro.test(rstandard(---))
+
+#Plot Q-Q Residuals.    Follows dashed line= normal
+
+plot(---, which=2)
+
+#If models are not normal then a glm will probably be used
+##skewed data: gamma (can't use non-neg values tho) or expontential
+##discrete data: possion (used for counts, can't be neg) or binomial
+
+#Gamma
+--- <- glm(formula= ---- ~ ---- + ---, family= Gamma, data= ---)
+
+#Binomial
+glm(formula = --- ~ -----, family = "binomial", data = ----)
+
+#
+
+
+
+##To Factorize
+---$--- <- as.factor(---$---)
