@@ -6,19 +6,91 @@ shapiro.test(rstandard(---))
 
 plot(---, which=2)
 
+
+##Visual exploration of data/ corrolation matrix
+ncol(wheat.table)
+plot(wheat.table[,1:7])
+
+wheat_corr<-cor(wheat.table[,1:7])
+wheat_corr
+
+library(corrplot)
+
+corrplot::corrplot(wheat_corr,method="color")
+
+
+
 #If models are not normal then a glm will probably be used
 ##skewed data: gamma (can't use non-neg values tho) or expontential
 ##discrete data: possion (used for counts, can't be neg) or binomial
+
+###Model Selection follows glm model, then anova of the best 2 models (lowest AICc's)
 
 #Gamma
 --- <- glm(formula= ---- ~ ---- + ---, family= Gamma, data= ---)
 
 #Binomial
-glm(formula = --- ~ -----, family = "binomial", data = ----)
+--- <- glm(formula = --- ~ -----, family = "binomial", data = ----)
 
-#
+#Possion
+glm1 <- glm(formula = --- ~ -----, data= ----, poisson(link="log"))
+anova(glm1,glm2)
+
+Library(AICcmodavg)
+AICc(glm1)
 
 
 
 ##To Factorize
 ---$--- <- as.factor(---$---)
+
+
+
+###Running a PCA
+data_col_names <- c("Beak.Length_Culmen", "Beak.Length_Nares", "Beak.Width", "Beak.Depth", "Tarsus.Length", "Wing.Length","Kipps.Distance", "Secondary1", "Hand.Wing.Index","Tail.Length", "Mass")
+#Making a new data frame
+avonet_data = avonet[,data_col_names]
+#Check to see if data is complete
+sum(complete.cases(avonet_data))
+#checking for correlated data
+cor(avonet_data)
+corrplot::corrplot(cor(avonet_data),method="number",diag=F)
+#Removing highly correlated rows
+avonet_data2 <- avonet_data[,c(-2,-3,-6)]
+corrplot::corrplot(cor(avonet_data2),method="number",diag=F)
+#PCA
+avonet_pca = prcomp(x=avonet_data2,center=TRUE,scale.=TRUE)
+avonet_rotation <- avonet_pca$rotation
+avonet_stdevs <- avonet_pca$sdev
+avonet_centers <- avonet_pca$center
+avonet_scales <- avonet_pca$scale
+avonet_importance <- summary(avonet_pca)
+#proportion of variance
+avonet_importance
+#Adding back our values to orig. data
+avonet_pcdata <- as.data.frame(avonet_pca$x)
+avonet_pca_plus_data <- cbind(avonet,avonet_pcdata)                    
+#plot PC1 vs PC2 of ^that
+plot(avonet_pca_plus_data$PC1, avonet_pca_plus_data$PC2, col= c("Black","Blue"))
+# broken stick
+broken_stick <- function(P) {
+  sequence <- 1:P
+  divided = 1/sequence
+  seq_sums = sapply(sequence,FUN=function(x){
+    subset = divided[x:P]
+    subset_sum = sum(subset)
+    i = subset_sum/P
+    return(i)})
+  return(seq_sums)}
+broken_stick(8)
+
+#ANOVA
+my_aov <- aov(avonet_pca_plus_data$PC1 ~ avonet_pca_plus_data$Trophic.Level)
+summary(my_aov)
+#Tukey Test
+TukeyHSD(my_aov)
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+dev.off()
+boxplot(avonet_pca_plus_data$PC1 ~ avonet_pca_plus_data$Trophic.Level, col= 1:9)
+
